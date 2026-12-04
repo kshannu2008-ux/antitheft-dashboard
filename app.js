@@ -350,26 +350,34 @@ function getFileIcon(filename) {
 // Map
 // ============================================================
 function initMap() {
-  // No complex map library needed, we just use a Google Maps iframe
+  if (map) return;
+  map = L.map("map").setView([20, 0], 2);
+  L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
+    attribution: "Tiles &copy; Esri",
+    maxZoom: 21,
+    maxNativeZoom: 18,
+  }).addTo(map);
+  L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}", {
+    attribution: "",
+    maxZoom: 21,
+    maxNativeZoom: 18,
+    opacity: 0.8,
+  }).addTo(map);
 }
 
 function updateMap(lat, lon, city, country) {
-  if (!lat || !lon) return;
-
-  const frame = document.getElementById("map-frame");
-  if (frame) {
-    // Generate Google Maps Embed URL
-    // hl=en (Language)
-    // z=15 (Zoom level)
-    // q=lat,lon (Coordinates)
-    frame.src = `https://maps.google.com/maps?q=${lat},${lon}&hl=en&z=15&output=embed`;
+  if (!map || !lat || !lon) return;
+  const pos = [lat, lon];
+  if (!marker) {
+    marker = L.marker(pos).addTo(map);
+  } else {
+    marker.setLatLng(pos);
   }
-
-  const updated = new Date().toLocaleTimeString();
-  
-  document.getElementById("map-city").textContent    = `📍 ${city || 'Unknown City'}`;
-  document.getElementById("map-coords").textContent  = `Lat: ${lat.toFixed(5)}, Lon: ${lon.toFixed(5)}`;
-  document.getElementById("map-country").textContent = `${country || ''} · Updated: ${updated}`;
+  marker.bindPopup(`<b>${city}</b><br/>${country}`).openPopup();
+  map.setView(pos, 12);
+  document.getElementById("map-city").textContent = `📍 ${city}`;
+  document.getElementById("map-coords").textContent = `Lat: ${lat.toFixed(4)}, Lon: ${lon.toFixed(4)}`;
+  document.getElementById("map-country").textContent = country;
 }
 
 // ============================================================
